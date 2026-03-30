@@ -1,0 +1,27 @@
+body{
+	position: relative;
+    display: flex;
+    align-items: start;
+}
+
+tool-bar{
+	display: block;
+	position: absolute;
+	top: 0;
+	height: 66px;
+	z-index: 1;
+	transition: top 0.3s ease-out;
+}
+
+binary-panel{
+    flex-basis: 0;
+    flex-grow: 1;
+    position: sticky;
+    top: 0;
+}
+
+field-panel{
+    flex-basis: 0;
+    flex-grow: 1;
+    position: relative;
+}

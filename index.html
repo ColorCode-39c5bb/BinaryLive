@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8"> <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Document</title>
+<style>
+*{
+	box-sizing: border-box;
+	margin: 0;
+	padding: 0;
+}
+</style>
+<link rel="stylesheet" href="style/basic.css">
+<link rel="stylesheet" href="style/style.css">
+<script>
+    const defaultStyleSheet = new CSSStyleSheet();
+    for(let i = 0; i < document.styleSheets[0].cssRules.length; i++) defaultStyleSheet.insertRule(document.styleSheets[0].cssRules[i].cssText);
+    HTMLElement.prototype.initShadowStyle = function(){
+        if(this.shadowRoot == null) return;
+        this.shadowRoot.adoptedStyleSheets.push(defaultStyleSheet);
+    }
+</script>
+<script type="module" src="main.js"></script>
+</head>
+<body>
+	<tool-bar></tool-bar>
+	<binary-panel></binary-panel>
+	<field-panel></field-panel>
+</body>
+</html>

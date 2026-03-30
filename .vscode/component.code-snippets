@@ -1,0 +1,55 @@
+{
+	// Place your BinaryLive 工作区 snippets here. Each snippet is defined under a snippet name and has a scope, prefix, body and 
+	// description. Add comma separated ids of the languages where the snippet is applicable in the scope field. If scope 
+	// is left empty or omitted, the snippet gets applied to all languages. The prefix is what is 
+	// used to trigger the snippet and the body will be expanded and inserted. Possible variables are: 
+	// $1, $2 for tab stops, ${0:new-component} for the final cursor position, and ${1:label}, ${2:another} for placeholders. 
+	// Placeholders with the same ids are connected.
+	// Example:
+	// "Print to console": {
+	// 	"scope": "javascript,typescript",
+	// 	"prefix": "log",
+	// 	"body": [
+	// 		"console.log('$1');",
+	// 		"$2"
+	// 	],
+	// 	"description": "Log output to console"
+	// }
+"Component define": {
+	"scope": "javascript",
+	"prefix": "function",
+	"body": [
+"import templatePromise from \"../template.js\";",
+"templatePromise.then((templateDocument)=>{",
+	"\t${1:NewCmponent}.template = templateDocument.getElementById(\"${0:new-component}\");",
+	"\tcustomElements.define(\"${0:new-component}\", ${1:NewCmponent});",
+"});",
+"export default function ${1:NewCmponent}(){",
+	"\tconst instance = Reflect.construct(HTMLElement, [], ${1:NewCmponent});",
+	"\tinstance.attachShadow({mode: \"open\"});",
+	"\tinstance.initShadowStyle();",
+	"\t",
+	"\tconst fragment = ${1:NewCmponent}.template.content.cloneNode(true);",
+	"\t//一系列初始化操作",
+	"\t",
+	"\tinstance.shadowRoot.appendChild(fragment);",
+	"\treturn instance;",
+"}",
+"Object.setPrototypeOf(${1:NewCmponent}.prototype, HTMLElement.prototype);",
+"Object.defineProperty(${1:NewCmponent}.prototype, \"observedAttributes\", {get: function() {return [\"value\"]}});",
+"${1:NewCmponent}.prototype.connectedCallback = function(){",
+	"\t",
+"}",
+"${1:NewCmponent}.prototype.attributeChangedCallback = function(name, oldValue, newValue){",
+	"\t",
+"}",
+"${1:NewCmponent}.prototype.disconnectedCallback = function(){",
+	"\t",
+"}",
+"${1:NewCmponent}.prototype.adoptedCallback = function(){",
+	"\t",
+"}",
+	],
+	"description": "Define a component"
+}
+}

@@ -1,0 +1,48 @@
+;DB:1字节
+;DW:2字节
+;DD:4字节
+;DQ:8字节
+
+DOS_Header:     ;total 0x40 Bytes
+    DW  ;"MZ"
+	...
+	DD COFF_Header
+COFF_Header:
+    DD  ;Signature
+    DW  ;Machine
+    DW  ;NumberOfSections
+	DD  ;TimeDateStamp
+    DD  ;PointerToSymbolTable
+    DD  ;NumberOfSymbols
+	DW  ;SizeOfOptionalHeader
+    DW  ;Characteristics
+PE_Optional_Header:
+    DW  ;PE format
+	DB  ;MajorLinkerVersion
+	DB  ;MinorLinkerVersion
+    DD  ;SizeOfCode
+	DD  ;SizeOfInitializedData
+    DD  ;SizeOfUninitializedData
+    DD  ;AddressOfEntryPoint
+    DQ  ;BaseOfCode
+    DD  ;ImageBase
+    DD  ;SectionAlignment
+    DD  ;FileAlignment
+    DW  ;MajorOperatingSystemVersion
+    DW  ;MinorOperatingSystemVersion
+    DW  ;MajorImageVersion
+    DW  ;MinorImageVersion
+    DW  ;MajorSubsystemVersion
+    DW  ;MinorSubsystemVersion
+    DD  ;Win32VersionValue
+    DD  ;SizeOfImage
+    DD  ;SizeOfHeaders
+    DD  ;CheckSum
+    DW  ;Subsystem
+    DW  ;DllCharacteristics
+    DQ  ;SizeOfStackReserve
+    DQ  ;SizeOfStackCommit
+    DQ  ;SizeOfHeapReserve
+    DQ  ;SizeOfHeapCommits
+    DD  ;LoaderFlags
+    DD  ;NumberOfRvaAndSizes
