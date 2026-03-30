@@ -1,5 +1,5 @@
 import templatePromise from "../template.js";
-import SectionItem from "./inject/SectionItem.js";
+import SectionItem from "./SectionItem.js";
 import Pool from "./public/Pool.js";
 templatePromise.then((templateDocument)=>{
     SectionPanel.template = templateDocument.getElementById("section-panel");

@@ -5,7 +5,6 @@ templatePromise.then((templateDocument)=>{
 });
  /**
  * @class
- * @returns 
  */
 export default function ToolBar(){
 	const instance = Reflect.construct(HTMLElement, [], ToolBar);
@@ -18,9 +17,9 @@ export default function ToolBar(){
 	fragment.querySelector("input").addEventListener("change", async function(event){
 		// 获取文件输入元素
 		if (!this.files || this.files.length == 0) return;
-		const fields = await parse(this.files[0]);
-		// document.querySelector("binary-panel").render(fields);
-		document.querySelector("field-panel").render(fields);
+		const reader = new FileReader();
+		reader.readAsArrayBuffer(this.files[0]);
+		reader.onload = ()=>dispatch(reader.result);
 	});
 	
 	instance.shadowRoot.appendChild(fragment);
@@ -30,10 +29,9 @@ Object.setPrototypeOf(ToolBar.prototype, HTMLElement.prototype);
 
 /**
  * @todo AI生成
- * @description 解析文件,生成新fields,每字段偏移量参考main.js的fields.
- * @param {File} file
- * @returns {Promise<Array<String>>}
+ * @description FieldPanel.render(前264字节),剩余全部给SectionPanel.render;
+ * @param {ArrayBuffer} fileArrayBuffer 文件ArrayBuffer
  */
-function parse(file){
+function dispatch(fileArrayBuffer){
 
 }

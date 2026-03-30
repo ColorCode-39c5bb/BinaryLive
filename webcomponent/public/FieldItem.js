@@ -9,33 +9,33 @@ templatePromise.then((templateDocument)=>{
  * @returns 
  */
 export default function FieldItem(fieldData){
-	const instance = Reflect.construct(HTMLElement, [], FieldItem);
-	instance.attachShadow({mode: "open"});
-	instance.initShadowStyle();
+	const _this = Reflect.construct(HTMLElement, [], FieldItem);
+	_this.attachShadow({mode: "open"});
+	_this.initShadowStyle();
 	
 	const fragment = FieldItem.template.content.cloneNode(true);
 	//一系列初始化操作
 	const label = fragment.querySelector("label");
 	label.textContent = fieldData.fieldName+"("+fieldData.fieldSize+")";
 	label.htmlFor = fieldData.fieldName;
-	instance.input = fragment.querySelector("input");
-	instance.input.id = fieldData.fieldName;
-	instance.fieldData = fieldData;
-	fieldData.fieldItem = instance;
+	_this.input = fragment.querySelector("input");
+	_this.input.id = fieldData.fieldName;
+	_this.fieldData = fieldData;
+	fieldData.fieldItem = _this;
 	
-	instance.input.value = fieldData.value;
-	instance.input.addEventListener("change", (event)=>{
-		instance.setAttribute("value", event.target.value);
+	_this.input.value = fieldData.value;
+	_this.input.addEventListener("change", (event)=>{
+		_this.setAttribute("value", event.target.value);
 	});
-	instance.input.addEventListener("focus", (event)=>{
+	_this.input.addEventListener("focus", (event)=>{
 		fieldData.span.style.backgroundColor = "red";
 	});
-	instance.input.addEventListener("blur", (event)=>{
+	_this.input.addEventListener("blur", (event)=>{
 		fieldData.span.style.backgroundColor = "transparent";
 	});
 	
-	instance.shadowRoot.appendChild(fragment);
-	return instance;
+	_this.shadowRoot.appendChild(fragment);
+	return _this;
 }
 Object.setPrototypeOf(FieldItem.prototype, HTMLElement.prototype);
 Object.defineProperty(FieldItem, "observedAttributes", {get: function() {return ["value"];}});

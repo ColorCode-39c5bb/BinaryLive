@@ -5,6 +5,7 @@ templatePromise.then((templateDocument)=>{
 }); 
 /**
  * @class
+ * @classdesc PanelBar的每个Panel都有一个panal.binaryPanel
  * @returns 
  */
 export default function BinaryPanel(){
@@ -20,11 +21,13 @@ export default function BinaryPanel(){
 }
 Object.setPrototypeOf(BinaryPanel.prototype, HTMLElement.prototype);
 /**
- * @description 初始化所有FieldItem,16字节对齐显示.
+ * @method
+ * @description 渲染FieldItem,16字节换行.
+ * @param {Array<Object>} fieldDatas
  */
-BinaryPanel.prototype.connectedCallback = function(){
+BinaryPanel.prototype.render = function(fieldDatas){
 	let i = 0;
-	for(let fieldData of this.fields){
+	for(let fieldData of fieldDatas){
 		let value = fieldData.value.slice(2);
 		i += fieldData.fieldSize;
 		if(i<16){

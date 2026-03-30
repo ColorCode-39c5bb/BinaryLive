@@ -13,15 +13,22 @@ tool-bar{
 	transition: top 0.3s ease-out;
 }
 
-binary-panel{
+#left-view{
     flex-basis: 0;
     flex-grow: 1;
     position: sticky;
     top: 0;
 }
 
-field-panel{
+#right-view{
     flex-basis: 0;
     flex-grow: 1;
     position: relative;
+}
+
+#right-view panel-bar{
+	height: 50px;
+	position: sticky;
+	top: 0;
+	right: 0;
 }
