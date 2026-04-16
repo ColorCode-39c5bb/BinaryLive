@@ -18,10 +18,11 @@ export default function ElementEdge(edgeContainer, resizeCallback){
 		console.log("mouseup");
 		document.removeEventListener("mousemove", edge.resize);
 	});
-	customElements.whenDefined(edgeContainer.tagName.toLowerCase()).then(function(){
-        edgeContainer.shadowRoot.appendChild(edge);
-        edgeStyleRule.forEach(r=>edgeContainer.shadowRoot.adoptedStyleSheets[0].insertRule(r));
-    });
+	edgeContainer.appendChild(edge);
+	//customElements.whenDefined(edgeContainer.tagName.toLowerCase()).then(function(){
+    //    edgeContainer.shadowRoot.appendChild(edge);
+    //    edgeStyleRule.forEach(r=>edgeContainer.shadowRoot.adoptedStyleSheets[0].insertRule(r));
+    //});
     return edge;
 }
 

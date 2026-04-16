@@ -8,6 +8,7 @@
 	box-sizing: border-box;
 	margin: 0;
 	padding: 0;
+	line-height: 1;
 }
 </style>
 <link rel="stylesheet" href="style/basic.css">
@@ -23,10 +24,12 @@
 <script type="module" src="main.js"></script>
 </head>
 <body>
-	<div id="left-view"></div>
-	<div id="right-view">
-		<panel-bar></panel-bar>
-		<div id="panel-content"></div>
+	<tool-bar></tool-bar>
+	<div id="left-view">
+		<binary-panel></binary-panel>
 	</div>
+	<div id="right-view"></div>
+	<edit-box style="display: none;"></edit-box>
+    <detail-box style="display: none;"></detail-box>
 </body>
 </html>

@@ -26,9 +26,11 @@ tool-bar{
     position: relative;
 }
 
-#right-view panel-bar{
-	height: 50px;
-	position: sticky;
-	top: 0;
-	right: 0;
+code-block{
+	border-width: 2px;
+	border-style: solid;
+	border-color: transparent;
+}
+code-block:hover{
+	border-color: black;
 }

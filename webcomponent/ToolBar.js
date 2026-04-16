@@ -7,9 +7,9 @@ templatePromise.then((templateDocument)=>{
  * @class
  */
 export default function ToolBar(){
-	const instance = Reflect.construct(HTMLElement, [], ToolBar);
-	instance.attachShadow({mode: "open"});
-	instance.initShadowStyle();
+	const _this = Reflect.construct(HTMLElement, [], ToolBar);
+	_this.attachShadow({mode: "open"});
+	_this.initShadowStyle();
 	
 	const fragment = ToolBar.template.content.cloneNode(true);
 	//一系列初始化操作
@@ -17,21 +17,19 @@ export default function ToolBar(){
 	fragment.querySelector("input").addEventListener("change", async function(event){
 		// 获取文件输入元素
 		if (!this.files || this.files.length == 0) return;
-		const reader = new FileReader();
-		reader.readAsArrayBuffer(this.files[0]);
-		reader.onload = ()=>dispatch(reader.result);
+        fileLoad(this.files[0]);
 	});
 	
-	instance.shadowRoot.appendChild(fragment);
-	return instance;
+	_this.shadowRoot.appendChild(fragment);
+	return _this;
 }
 Object.setPrototypeOf(ToolBar.prototype, HTMLElement.prototype);
 
-/**
- * @todo AI生成
- * @description FieldPanel.render(前264字节),剩余全部给SectionPanel.render;
- * @param {ArrayBuffer} fileArrayBuffer 文件ArrayBuffer
- */
-function dispatch(fileArrayBuffer){
-
+function fileLoad(file){
+    const reader = new FileReader();
+    reader.readAsArrayBuffer(file);
+    reader.onload = function(){
+        ToolBar.blockDataPE.blockElement.render(reader.result);
+        ToolBar.binaryPanel.render(ToolBar.blockDataPE);
+    };
 }
