@@ -29,7 +29,8 @@ function fileLoad(file){
     const reader = new FileReader();
     reader.readAsArrayBuffer(file);
     reader.onload = function(){
-        ToolBar.blockDataPE.blockElement.render(reader.result);
-        ToolBar.binaryPanel.render(ToolBar.blockDataPE);
+        ToolBar.PEData.refresh(reader.result);
+		ToolBar.PEData.fieldElement.render(ToolBar.PEData);
+        ToolBar.binaryPanel.render(ToolBar.PEData);
     };
 }

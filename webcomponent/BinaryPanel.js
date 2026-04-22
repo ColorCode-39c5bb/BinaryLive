@@ -8,7 +8,7 @@ export default function BinaryPanel(){
 	_this.attachShadow({mode: "open"});
 	_this.initShadowStyle();
 	_this.byteSpan = [];
-	_this.blockDatasDisplaying=[];
+	_this.fieldDatasDisplaying=[];
 	
 	const fragment = BinaryPanel.template.content.cloneNode(true);
 	//一系列初始化操作
@@ -22,14 +22,14 @@ BinaryPanel.prototype.connectedCallback = function(){
 	for(let i=0; i<16*16; i++){
 		const span = document.createElement("span");
 		span.textContent = "--";
-		span.blockData = null;
+		span.fieldData = null;
 		span.addEventListener("mouseenter", function(e){
-			if(!this.blockData) return;
-			this.blockData.blockElement.style.backgroundColor = "red";
+			if(!this.fieldData) return;
+			this.fieldData.fieldElement.style.backgroundColor = "red";
 		});
 		span.addEventListener("mouseleave", function(e){
-			if(!this.blockData) return;
-			this.blockData.blockElement.style.backgroundColor = "transparent";
+			if(!this.fieldData) return;
+			this.fieldData.fieldElement.style.backgroundColor = "transparent";
 		});
 
 		this.byteSpan.push(span);
@@ -55,34 +55,35 @@ BinaryPanel.prototype.adoptedCallback = function(){
 	
 }
 
-BinaryPanel.prototype.render = function(blockData){
-	this.blockDatasDisplaying.forEach(bd=>bd.byteSpan.length=0);
-	this.blockDatasDisplaying.length=0;
+BinaryPanel.prototype.render = function(fieldData){
+	this.fieldDatasDisplaying.forEach(fd=>fd.byteSpan.length=0);
+	this.fieldDatasDisplaying.length=0;
 	let renderIndex=0;
 	while(true){
-		while(blockData.blocks) blockData=blockData.blocks[0];
-		blockData.byteSpan.length = 0;
-        const data = new Uint8Array(blockData.data);
-		for(let i=0; i<blockData.size && renderIndex<16*16; i++,renderIndex++){
+		while(fieldData.children) fieldData=fieldData.children[0];
+		fieldData.byteSpan.length = 0;
+        const data = new Uint8Array(fieldData.data);
+		for(let i=0; i<fieldData.size && renderIndex<16*16; i++,renderIndex++){
 			const byteSpan = this.byteSpan[renderIndex];
-			byteSpan.textContent = ("00"+data[i].toString(16).toUpperCase()).slice(-2);
-			byteSpan.blockData= blockData;
-			blockData.byteSpan.push(byteSpan);
+			const dataToRender = data[i]==undefined?"--":data[i];
+			byteSpan.textContent = ("00"+dataToRender.toString(16).toUpperCase()).slice(-2);
+			byteSpan.fieldData= fieldData;
+			fieldData.byteSpan.push(byteSpan);
 		}
-		this.blockDatasDisplaying.push(blockData);
+		this.fieldDatasDisplaying.push(fieldData);
 		if(renderIndex >= 16*16) return;
 		while(true){
-			if(blockData.nextBlockData){
-				blockData = blockData.nextBlockData;
+			if(fieldData.nextFieldData){
+				fieldData = fieldData.nextFieldData;
 				break;
-			}else if(blockData.parentBlockData){
-				blockData = blockData.parentBlockData;
+			}else if(fieldData.parentFieldData){
+				fieldData = fieldData.parentFieldData;
 				continue;
 			}else{
 				for(let i=renderIndex; i<16*16; i++){
 					const span = this.byteSpan[i];
 					span.textContent = "--";
-					span.blockData = null;
+					span.fieldData = null;
 				}
 				return;
 			}

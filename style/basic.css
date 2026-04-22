@@ -26,11 +26,11 @@ tool-bar{
     position: relative;
 }
 
-code-block{
+field-element{
 	border-width: 2px;
 	border-style: solid;
 	border-color: transparent;
 }
-code-block:hover{
+field-element:hover{
 	border-color: black;
 }
