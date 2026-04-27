@@ -7,8 +7,8 @@ export default function EditBox(){
 	const _this = Reflect.construct(HTMLElement, [], EditBox);
 	_this.attachShadow({mode: "open"});
 	_this.initShadowStyle();
-    _this.targetFieldData = null;
     _this.srctype = "Hex";
+	_this.vHandler = null;
 	
 	const fragment = EditBox.template.content.cloneNode(true);
 	_this.textarea = fragment.querySelector("textarea");
@@ -19,7 +19,7 @@ export default function EditBox(){
 	});
 	fragment.querySelector("#v").addEventListener("click", function(){
 		_this.parseSRC().then(function(data){
-			_this.targetFieldData.pushChild({
+			_this.vHandler({
 				name: _this.fieldnameInput.value,
 				data: data
 			});

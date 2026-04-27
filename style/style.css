@@ -1,0 +1,20 @@
+field-element{
+	border-width: 2px;
+	border-style: solid;
+	border-color: transparent;
+
+	display: block;
+	position: relative;
+	cursor: pointer;
+}
+field-element:hover{
+	border-color: black;
+}
+#field-name{
+	display: inline-block;
+	width: 100%;
+}
+field-element > field-element{
+	width: 95%;
+	margin-left: 5%;
+}

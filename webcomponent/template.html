@@ -1,28 +1,15 @@
 <template id="field-element">
-<div>
-	<span id="field-name">name</span>
-	<button id="add" style="display: none;">添加</button>
-	<button id="setting">更多</button>
-</div>
+<span id="field-name">name</span>
 <style>
-:host{
+/*:host{
 	display: block;
 	position: relative;
-}
-div{
-	display: flex;
-}
-#field-name{
-	flex-grow: 1;
-}
-button{
-	flex-basis: 15%;
-}
+}*/
 </style>
 </template>
 
 <template id="tool-bar">
-<input type="file" accept=".exe,.dll,.obj" />
+<input type="file" accept=".exe,.dll,.o,.obj" />
 <style>
 </style>
 </template>
@@ -108,4 +95,17 @@ textarea{
 <template id="detail-box">
 <div>address: <span id="address"></span></div>
 <div>size: <span id="size"></span></div>
+</template>
+
+<template id="context-menu">
+<button id="add">添加</button>
+<button id="change">修改</button>
+<style>
+button{
+	display: none;
+}
+:host{
+	position: fixed;
+}
+</style>
 </template>

@@ -64,19 +64,20 @@ FieldData.prototype.changeThis = function(rawFieldData){
 }
 
 FieldData.prototype.pushChild = function(rawFieldData){
-	const children = this.children;
-	const fieldData = new FieldData(this.pushChildCustom(rawFieldData));
+	const fieldData = this.newChildData(rawFieldData);
 	fieldData.parentFieldData = this;
 	fieldData._address = this.size;
-	children.push(fieldData);
+	this.children.push(fieldData);
 	this.size += fieldData.size;
 	fieldData.refresh(fieldData.data);
 	this.fieldElement.render(this);
+	this.pushChildCustom(fieldData);
 	if(!this.parentFieldData) return;
 	this.parentFieldData.childrenChangeHistory.push({
 		address: this._address, 
 		delta: fieldData.size
 	});
+	return fieldData;
 }
 
 FieldData.prototype.removeChild = function(fieldData){

@@ -14,7 +14,7 @@ tool-bar{
 }
 
 #left-view{
-    flex-basis: 0;
+    flex-basis: 100px;
     flex-grow: 1;
     position: sticky;
     top: 0;
@@ -24,13 +24,4 @@ tool-bar{
     flex-basis: 0;
     flex-grow: 1;
     position: relative;
-}
-
-field-element{
-	border-width: 2px;
-	border-style: solid;
-	border-color: transparent;
-}
-field-element:hover{
-	border-color: black;
 }

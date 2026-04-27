@@ -48,23 +48,3 @@ PE_Optional_Header:
     DD  ;NumberOfRvaAndSizes
 
 	
-const Relocation=[
-    { "name":"VirtualAddress_Relocation", "size":4 },
-    { "name":"SymbolTableIndex", "size":4 },
-    { "name":"Type", "size":2 }
-];
-const Symbol = [
-    { "name": "Name_Symbol", "size": 8 },        // short name (8 bytes) or zero + offset into string table
-    { "name": "Value", "size": 4 },              // symbol value (offset within section)
-    { "name": "SectionNumber", "size": 2 },      // section number (0 = external)
-    { "name": "Type", "size": 2 },               // symbol type
-    { "name": "StorageClass", "size": 1 },       // storage class
-    { "name": "NumberOfAuxSymbols", "size": 1 }  // number of auxiliary symbols
-];
-const COFF=[
-	{"name":"COFFHeader", "size":20, children:COFFHeaderFields},
-    SectionHeadersFieldData,
-    {"name":"RelocationTable", "size":null},
-    {"name":"SymbolTable", "size":null},
-    {"name":"StringTable", "size":null}
-];
