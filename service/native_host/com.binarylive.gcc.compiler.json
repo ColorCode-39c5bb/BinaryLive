@@ -1,0 +1,9 @@
+{
+  "name": "com.binarylive.gcc.compiler",
+  "description": "Native messaging host for GCC Compiler Extension",
+  "path": "C:\\Users\\Recover\\Desktop\\BinaryLive\\service\\native_host\\run.bat",
+  "type": "stdio",
+  "allowed_origins": [
+    "chrome-extension://lkcideagmedeijkgaiiendjcfadoldga/"
+  ]
+}

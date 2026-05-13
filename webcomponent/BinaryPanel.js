@@ -10,6 +10,7 @@ export default function BinaryPanel(){
 	_this.byteSpan = [];
 	_this.fieldDatasDisplaying=[];
 	_this.pointer = 0;
+	_this.ySpan = [];
 	
 	const fragment = BinaryPanel.template.content.cloneNode(true);
 	//一系列初始化操作
@@ -44,6 +45,7 @@ BinaryPanel.prototype.connectedCallback = function(){
 		span = document.createElement("span");
 		span.textContent = i.toString(16).toUpperCase();
 		yDiv.appendChild(span);
+		this.ySpan.push(span);
 	}
 
 	this.addEventListener("wheel", function(e){
@@ -91,6 +93,14 @@ BinaryPanel.prototype.render = function(fieldData, pointer){
 	this.fieldDatasDisplaying.forEach(fd=>fd.byteSpan.length=0);
 	this.fieldDatasDisplaying.length=0;
 	this.pointer = pointer;
+
+	let first = fieldData.address + pointer;
+	first = first - first%0x10;
+	this.ySpan.forEach(s=>{
+		s.textContent = first.toString(16).toUpperCase();
+		first += 0x10;
+	});
+
 	while(fieldData.children && fieldData.children.length>0) 
 		fieldData=fieldData.children[0];
 	let renderIndex=0;

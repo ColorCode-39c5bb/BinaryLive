@@ -29,8 +29,8 @@ function fileLoad(file){
     const reader = new FileReader();
     reader.readAsArrayBuffer(file);
     reader.onload = function(){
-        ToolBar.TopData.refresh(reader.result);
-		ToolBar.TopData.fieldElement.render(ToolBar.TopData);
-        ToolBar.binaryPanel.render(ToolBar.TopData, 0);
+        ToolBar.topData.refresh(reader.result);
+		ToolBar.topData.fieldElement.render(ToolBar.topData);
+        ToolBar.binaryPanel.render(ToolBar.topData, 0);
     };
 }

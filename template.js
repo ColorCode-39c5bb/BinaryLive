@@ -1,4 +1,4 @@
-export default fetch("./webcomponent/template.html")
+export default fetch("./template.html")
 .then(response => {
 	if(!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
 	return response.text();

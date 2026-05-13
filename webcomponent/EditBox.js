@@ -7,7 +7,7 @@ export default function EditBox(){
 	const _this = Reflect.construct(HTMLElement, [], EditBox);
 	_this.attachShadow({mode: "open"});
 	_this.initShadowStyle();
-    _this.srctype = "Hex";
+    _this.srctype = "C";
 	_this.vHandler = null;
 	
 	const fragment = EditBox.template.content.cloneNode(true);
@@ -18,7 +18,7 @@ export default function EditBox(){
 		_this.style.display = "none";
 	});
 	fragment.querySelector("#v").addEventListener("click", function(){
-		_this.parseSRC().then(function(data){
+		_this.parse().then(function(data){
 			_this.vHandler({
 				name: _this.fieldnameInput.value,
 				data: data
@@ -31,7 +31,6 @@ export default function EditBox(){
 Object.setPrototypeOf(EditBox.prototype, HTMLElement.prototype);
 Object.defineProperty(EditBox.prototype, "observedAttributes", {get: function() {return ["value"]}});
 EditBox.prototype.connectedCallback = function(){
-	
 }
 EditBox.prototype.attributeChangedCallback = function(name, oldValue, newValue){
 	
@@ -45,15 +44,10 @@ EditBox.prototype.adoptedCallback = function(){
 /**
  * @returns Promise
  */
-EditBox.prototype.parseSRC = function(){
+EditBox.prototype.parse = function(){
     switch(this.srctype){
         case "C":
-            return fetch("localhost:8080/compile", {
-                method: "POST",
-                body: JSON.stringify({
-                    src: _this.textarea.value
-                })
-            }).then(res=>res.json());
+            return EditBox.gcccompiler.compile(this.textarea.value);
             break;
         case "Hex":
             // 从 textarea 中读取 hex 字符串，允许包含空白和可选的 0x 前缀
