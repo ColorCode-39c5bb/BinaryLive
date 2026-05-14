@@ -18,12 +18,11 @@ export default function EditBox(){
 		_this.style.display = "none";
 	});
 	fragment.querySelector("#v").addEventListener("click", function(){
-		_this.parse().then(function(data){
-			_this.vHandler({
-				name: _this.fieldnameInput.value,
-				data: data
-			});
+		_this.vHandler({
+			name: _this.fieldnameInput.value.trim(),
+			src: {type: _this.srctype, code: _this.textarea.value.trim()},
 		});
+		_this.style.display = "none";
 	});
 	_this.shadowRoot.appendChild(fragment);
 	return _this;
@@ -41,27 +40,7 @@ EditBox.prototype.disconnectedCallback = function(){
 EditBox.prototype.adoptedCallback = function(){
 	
 }
-/**
- * @returns Promise
- */
-EditBox.prototype.parse = function(){
-    switch(this.srctype){
-        case "C":
-            return EditBox.gcccompiler.compile(this.textarea.value);
-            break;
-        case "Hex":
-            // 从 textarea 中读取 hex 字符串，允许包含空白和可选的 0x 前缀
-            let hex = (this.textarea.value || "").replace(/\s+/g, "");
-            if(hex.startsWith("0x") || hex.startsWith("0X")) hex = hex.slice(2);
-            if(hex.length === 0) return Promise.resolve(new ArrayBuffer(0));
-            if(hex.length % 2 === 1) hex = "0" + hex; // 奇数长度时在前面补 0
-
-            const len = hex.length / 2;
-            const bytes = new Uint8Array(len);
-            for(let i = 0; i < len; i++) {
-                bytes[i] = parseInt(hex.substr(i*2, 2), 16);
-            }
-            return Promise.resolve(bytes.buffer);
-            break;
-    }
+EditBox.prototype.render = function(fieldData){
+	this.fieldnameInput.value = fieldData?.name;
+	this.style.display = "block";
 }

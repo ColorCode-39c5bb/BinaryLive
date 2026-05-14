@@ -20,10 +20,11 @@ window.addEventListener("mousemove", (e)=>{
 
 const leftview = document.getElementById("left-view");
 const rightview = document.getElementById("right-view");
-FieldElement.editBox = document.querySelector("edit-box");
-FieldElement.binaryPanel = document.querySelector("binary-panel");
-FieldElement.contextMenu = document.querySelector("context-menu");
-ToolBar.binaryPanel = FieldElement.binaryPanel;
+FieldElement.contextMenu = document.querySelector("context-menu"); //contextMenu.targetFieldData
+FieldElement.binaryPanel = document.querySelector("binary-panel"); //dblclick => binaryPanel.render
+ToolBar.binaryPanel = FieldElement.binaryPanel; //change => binaryPanel.render
+ContextMenu.editBox = document.querySelector("edit-box"); //contextmenu => editBox.render
+ContextMenu.binaryPanel = FieldElement.binaryPanel; //editBox.render => binaryPanel.render
 
 customElements.whenDefined("field-element").then(()=>{
 	const fieldElement = new FieldElement();
@@ -36,5 +37,5 @@ customElements.whenDefined("field-element").then(()=>{
 
 const gcccompiler = new GCCCompiler();
 if(gcccompiler.initialize("lkcideagmedeijkgaiiendjcfadoldga")){
-	EditBox.gcccompiler = gcccompiler;
+	ContextMenu.gcccompiler = gcccompiler;
 }

@@ -456,7 +456,12 @@ const PEFields=[
 	SymbolTablesFieldData,
 	StringTableFieldData
 ];
-const PEFieldData = new FieldData({ "name":"PE", children:PEFields, resizeable:true});
+const PEFieldData = new FieldData({ "name":"PE", children:PEFields, writable:true,
+	changeThisCustom:function(rawFieldData){
+		rawFieldData.size = rawFieldData.data.length;
+		return rawFieldData;
+	}
+});
 
 
 

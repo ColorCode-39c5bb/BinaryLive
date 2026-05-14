@@ -29,6 +29,7 @@ function fileLoad(file){
     const reader = new FileReader();
     reader.readAsArrayBuffer(file);
     reader.onload = function(){
+		ToolBar.topData.name = file.name;
         ToolBar.topData.refresh(reader.result);
 		ToolBar.topData.fieldElement.render(ToolBar.topData);
         ToolBar.binaryPanel.render(ToolBar.topData, 0);

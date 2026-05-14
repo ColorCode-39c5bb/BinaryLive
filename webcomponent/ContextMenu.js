@@ -1,5 +1,4 @@
 import templatePromise from "../template.js";
-import FieldElement from "./FieldElement.js";
 templatePromise.then((templateDocument)=>{
 	ContextMenu.template = templateDocument.getElementById("context-menu");
 	customElements.define("context-menu", ContextMenu);
@@ -26,18 +25,35 @@ ContextMenu.prototype.connectedCallback = function(){
 		if(!this.contains(e.target)) this.style.display = "none";
 	});
 	this.addBtn.addEventListener("click", (e)=>{
-		FieldElement.editBox.vHandler = (rawFieldData)=>{
-			this.targetFieldData.pushChild(rawFieldData);
+		ContextMenu.editBox.vHandler = (rawFieldData)=>{
+			if(!rawFieldData.src.code){
+				this.targetFieldData.name = rawFieldData.name || "NamelessField";
+				this.targetFieldData.fieldElement.nameSpan.textContent = this.targetFieldData.name;
+				return;
+			}
+			parse(rawFieldData.src).then(data=>{
+				rawFieldData.data = data;
+				this.targetFieldData.pushChild(rawFieldData);
+			});
 		};
-		FieldElement.editBox.style.display = "block";
 		this.style.display = "none";
+		ContextMenu.editBox.render({name: this.targetFieldData.name+"-new-child"});
 	});
 	this.changeBtn.addEventListener("click", (e)=>{
-		FieldElement.editBox.vHandler = (rawFieldData)=>{
-			this.targetFieldData.changeThis(rawFieldData);
+		ContextMenu.editBox.vHandler = (rawFieldData)=>{
+			if(!rawFieldData.src.code){
+				this.targetFieldData.name = rawFieldData.name || "NamelessField";
+				this.targetFieldData.fieldElement.nameSpan.textContent = this.targetFieldData.name;
+				return;
+			}
+			parse(rawFieldData.src).then(data=>{
+				rawFieldData.data = data;
+				this.targetFieldData.changeThis(rawFieldData);
+				ContextMenu.binaryPanel.render(this.targetFieldData, 0);
+			});
 		};
-		FieldElement.editBox.style.display = "block";
 		this.style.display = "none";
+		ContextMenu.editBox.render(this.targetFieldData);
 	});
 	this.jumpBtn.addEventListener("click", (e)=>{
 		//FieldElement.binaryPanel.render( , 0);
@@ -60,4 +76,31 @@ ContextMenu.prototype.render = function(targetFieldData){
 	this.changeBtn.style.display = targetFieldData.writable?"block":"none";
 	this.jumpBtn.style.display = targetFieldData.addressable?"block":"none";
 	this.style.display = "fixed";
+}
+
+
+
+/**
+ * @returns Promise
+ */
+function parse(src){
+    switch(src.type){
+        case "C":
+            return ContextMenu.gcccompiler.compile(src.code);
+            break;
+        case "Hex":
+            // 从 textarea 中读取 hex 字符串，允许包含空白和可选的 0x 前缀
+            let hex = (src.code || "").replace(/\s+/g, "");
+            if(hex.startsWith("0x") || hex.startsWith("0X")) hex = hex.slice(2);
+            if(hex.length === 0) return Promise.resolve(new ArrayBuffer(0));
+            if(hex.length % 2 === 1) hex = "0" + hex; // 奇数长度时在前面补 0
+
+            const len = hex.length / 2;
+            const bytes = new Uint8Array(len);
+            for(let i = 0; i < len; i++) {
+                bytes[i] = parseInt(hex.substr(i*2, 2), 16);
+            }
+            return Promise.resolve(bytes.buffer);
+            break;
+    }
 }
