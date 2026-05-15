@@ -5,6 +5,7 @@
 export default function FieldData(rawFieldData){
 	Object.assign(this, rawFieldData);
 	this.byteSpan = [];
+	this.src = null;
 
 	Object.defineProperty(this, "address", {get: function() {
 		if(!this.parentFieldData) return 0;
@@ -392,10 +393,12 @@ Object.defineProperty(SymbolTablesFieldData, "children", {
 		const NumberOfSymbols = this.size/18;
 		this._children.length = NumberOfSymbols;
 		for(let i=0; i<NumberOfSymbols; i++){
+			const data = this.data.slice(i*18, (i+1)*18);
+			const name = new TextDecoder().decode(data.slice(0, 8));
 			if(this._children[i]){
-				Object.assign(this._children[i], {data:this.data.slice(i*18, (i+1)*18)});
+				Object.assign(this._children[i], {data, name});
 			}else{
-				this._children[i] = this.newChildData({data:this.data.slice(i*18, (i+1)*18)});
+				this._children[i] = this.newChildData({data, name});
 			}
 		}
 		return this._children;
@@ -536,7 +539,12 @@ const COFFFields=[
 	SymbolTablesFieldData,
     StringTableFieldData,
 ];
-const COFFFieldData = new FieldData({ "name":"COFF", children:COFFFields });
+const COFFFieldData = new FieldData({ "name":"COFF", children:COFFFields, writable:true,
+	changeThisCustom:function(rawFieldData){
+		rawFieldData.size = rawFieldData.data.length;
+		return rawFieldData;
+	}
+});
 
 PEFieldData.refresh(PEFieldData.data);
 FieldData.PEFieldData = PEFieldData;

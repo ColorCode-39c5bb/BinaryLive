@@ -22,10 +22,13 @@ GCCCompiler.prototype.compile = function(sourceCode, options){
 		chrome.runtime.sendMessage(
 			this.extensionId, 
 			{sourceCode, options}, 
-			(result)=>fetch(result.url).then(response=>{
-				if(response.ok) resolve(response.arrayBuffer());
-				else reject(new Error("Failed to fetch the compiled output"));
-			})
+			(result)=>{
+				if(!result.success) reject(new Error(result.error));
+				fetch(result.url).then(response=>{
+					if(response.ok) resolve(response.arrayBuffer());
+					else reject(new Error("Failed to fetch the compiled output"));
+				});
+			}
 		);
 	});
 }

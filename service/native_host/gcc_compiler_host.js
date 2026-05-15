@@ -101,7 +101,7 @@ function compileCode(sourceCode, options) {
             const sourceFile = path.join(tempDir, 'x.c');
             fs.writeFileSync(sourceFile, sourceCode, 'utf-8');
             
-            // Build GCC command
+// Build GCC command
             const gccArgs = [];
             
             // Add architecture option if specified
@@ -109,21 +109,33 @@ function compileCode(sourceCode, options) {
                 gccArgs.push(options.architecture);
             }
             
-            // Add optimization level
-            const optimization = options.optimization || '-O2';
-            gccArgs.push(optimization);
-            
             // Add output format option
-            const outputFormat = options.outputFormat || 'binary';
+            const outputformat = options.outputformat || 'obj';
             let resultFile;
             
-            if (outputFormat === 'assembly') {
-                // Generate assembly output
-                resultFile = "x.s";
-                gccArgs.push('-S', "-o", path.join(tempDir, resultFile), sourceFile);
-            } else {
-                // Generate binary output (default)
+			if (outputformat === 'exe') {
+                // Add optimization level for executable
+                const optimization = options.optimization || '-O2';
+                gccArgs.push(optimization);
+                
+                // Generate binary output (executable)
                 resultFile = "x.exe";
+                gccArgs.push("-o", path.join(tempDir, resultFile), sourceFile);
+            } else if (outputformat === 'obj') {
+                // Add optimization level for object file (use Os for size optimization)
+                const optimization = options.optimization || '-Os';
+                gccArgs.push(optimization);
+                
+                resultFile = "x.obj";
+                gccArgs.push(...[
+                    '-c',                      // Compile only, no linking
+                    '-nostartfiles',           // No CRT startup files (no WinMain reference)
+                    '-fno-asynchronous-unwind-tables',  // Reduce unwind info
+                    '-fno-ident',              // Don't emit ident strings
+                    '-fno-common',             // Don't generate common symbols
+                    '-ffunction-sections',     // Each function in own section
+                    '-fdata-sections'          // Each data in own section
+                ]);
                 gccArgs.push("-o", path.join(tempDir, resultFile), sourceFile);
             }
             
@@ -172,7 +184,7 @@ function compileCode(sourceCode, options) {
                         success: true,
                         resultFile: resultFile,
                         size: stats.size,
-                        format: outputFormat
+                        format: outputformat
                     });
                 } else {
                     resolve({
@@ -183,8 +195,6 @@ function compileCode(sourceCode, options) {
             });
             
             gccProcess.on('error', (error) => {
-                clearTimeout(timeout);
-                
                 if (error.code === 'ENOENT') {
                     resolve({
                         success: false,

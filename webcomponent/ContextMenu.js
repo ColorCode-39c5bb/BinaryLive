@@ -24,34 +24,28 @@ ContextMenu.prototype.connectedCallback = function(){
 	document.addEventListener("click", (e)=>{
 		if(!this.contains(e.target)) this.style.display = "none";
 	});
-	this.addBtn.addEventListener("click", (e)=>{
-		ContextMenu.editBox.vHandler = (rawFieldData)=>{
-			if(!rawFieldData.src.code){
-				this.targetFieldData.name = rawFieldData.name || "NamelessField";
-				this.targetFieldData.fieldElement.nameSpan.textContent = this.targetFieldData.name;
-				return;
-			}
-			parse(rawFieldData.src).then(data=>{
-				rawFieldData.data = data;
-				this.targetFieldData.pushChild(rawFieldData);
+	const vHandler = (formdata)=>{
+		if(!formdata.get("srccode")){
+			this.targetFieldData.name = formdata.get("fieldname") || "NamelessField";
+			this.targetFieldData.fieldElement.nameSpan.textContent = this.targetFieldData.name;
+			return;
+		}
+		parse(formdata).then(data=>{
+			this.targetFieldData.changeThis({
+				name: formdata.get("fieldname"),
+				src: {type: formdata.get("srctype"), code: formdata.get("srccode")},
+				data: data,
 			});
-		};
+			ContextMenu.binaryPanel.render(this.targetFieldData, 0);
+		});
+	};
+	this.addBtn.addEventListener("click", (e)=>{
+		ContextMenu.editBox.vHandler = vHandler;
 		this.style.display = "none";
 		ContextMenu.editBox.render({name: this.targetFieldData.name+"-new-child"});
 	});
 	this.changeBtn.addEventListener("click", (e)=>{
-		ContextMenu.editBox.vHandler = (rawFieldData)=>{
-			if(!rawFieldData.src.code){
-				this.targetFieldData.name = rawFieldData.name || "NamelessField";
-				this.targetFieldData.fieldElement.nameSpan.textContent = this.targetFieldData.name;
-				return;
-			}
-			parse(rawFieldData.src).then(data=>{
-				rawFieldData.data = data;
-				this.targetFieldData.changeThis(rawFieldData);
-				ContextMenu.binaryPanel.render(this.targetFieldData, 0);
-			});
-		};
+		ContextMenu.editBox.vHandler = vHandler;
 		this.style.display = "none";
 		ContextMenu.editBox.render(this.targetFieldData);
 	});
@@ -83,14 +77,16 @@ ContextMenu.prototype.render = function(targetFieldData){
 /**
  * @returns Promise
  */
-function parse(src){
-    switch(src.type){
-        case "C":
-            return ContextMenu.gcccompiler.compile(src.code);
+function parse(formdata){
+    switch(formdata.get("srctype")){
+        case "c":
+            return ContextMenu.gcccompiler.compile(formdata.get("srccode").trim(), {
+				outputformat: formdata.get("outputformat"),
+			});
             break;
-        case "Hex":
+        case "hex":
             // 从 textarea 中读取 hex 字符串，允许包含空白和可选的 0x 前缀
-            let hex = (src.code || "").replace(/\s+/g, "");
+            let hex = (formdata.get("srccode").trim() || "").replace(/\s+/g, "");
             if(hex.startsWith("0x") || hex.startsWith("0X")) hex = hex.slice(2);
             if(hex.length === 0) return Promise.resolve(new ArrayBuffer(0));
             if(hex.length % 2 === 1) hex = "0" + hex; // 奇数长度时在前面补 0

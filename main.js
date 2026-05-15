@@ -28,8 +28,8 @@ ContextMenu.binaryPanel = FieldElement.binaryPanel; //editBox.render => binaryPa
 
 customElements.whenDefined("field-element").then(()=>{
 	const fieldElement = new FieldElement();
-	fieldElement.render(FieldData.PEFieldData);
-	//elementToRender.render(FieldData.COFFFieldData);
+	//fieldElement.render(FieldData.PEFieldData);
+	fieldElement.render(FieldData.COFFFieldData);
 	rightview.appendChild(fieldElement);
 
 	ToolBar.topData = fieldElement.fieldData;
