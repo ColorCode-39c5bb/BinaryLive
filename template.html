@@ -66,19 +66,23 @@ span{
 		</select>
 	</label>
 	<textarea name="srccode"></textarea>
-	<button id="x">x</button>
-	<button id="v" type="submit">v</button>
 </form>
+<button id="x">x</button>
+<button id="v" type="submit" form="options">v</button>
 <style>
-form{
+:host{
 	position: absolute;
 	top: 20vh;
 	left: 15vw;
-    padding: 5px;
+    padding: 5px !important;
     background-color: grey;
 
 	width: 70vw;
-	height: 60vh;
+	height: 60vh;	
+}
+form{
+	width: 100%;
+	height: 100%;
 }
 textarea{
 	width: 100%;
@@ -102,11 +106,6 @@ button{
 </style>
 </template>
 
-<template id="detail-box">
-<div>address: <span id="address"></span></div>
-<div>size: <span id="size"></span></div>
-</template>
-
 <template id="context-menu">
 <button id="add">添加</button>
 <button id="change">修改</button>
@@ -117,6 +116,28 @@ button{
 }
 :host{
 	position: fixed;
+}
+</style>
+</template>
+
+<template id="dialog-default">
+<form id="formdata"></form>
+<button id="x">x</button>
+<button id="v" type="submit" form="formdata">v</button>
+<style>
+:host{
+	position: absolute;
+	top: 20vh;
+	left: 15vw;
+    padding: 5px !important;
+    background-color: grey;
+
+	width: 70vw;
+	height: 60vh;	
+}
+form{
+	width: 100%;
+	height: 100%;
 }
 </style>
 </template>

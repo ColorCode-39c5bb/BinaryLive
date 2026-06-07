@@ -20,6 +20,7 @@ export default function EditBox(){
 	form.addEventListener("submit", function(e){
 		e.preventDefault();
 		_this.vHandler(new FormData(this));
+		_this.vHandler = null;
 		_this.style.display = "none";
 	});
 	const c_options = fragment.querySelector("#c-options");

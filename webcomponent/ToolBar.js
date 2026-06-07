@@ -29,9 +29,21 @@ function fileLoad(file){
     const reader = new FileReader();
     reader.readAsArrayBuffer(file);
     reader.onload = function(){
-		ToolBar.topData.name = file.name;
-        ToolBar.topData.refresh(reader.result);
-		ToolBar.topData.fieldElement.render(ToolBar.topData);
-        ToolBar.binaryPanel.render(ToolBar.topData, 0);
+		ToolBar.dialog.render(`
+<label id="c-options">parserule:
+	<select name="parserule">
+		<option value="COFF">COFF</option>
+		<option value="PE">PE</option>
+	</select>
+</label>	
+		`);
+		ToolBar.dialog.style.display = "block";
+		ToolBar.dialog.vHandler = function(formdata){
+			ToolBar.topData = window.parserule.get(formdata.get("parserule"));
+			ToolBar.topData.name = file.name;
+			ToolBar.topData.refresh(reader.result);
+			ToolBar.topData.fieldElement.render(ToolBar.topData);
+			ToolBar.binaryPanel.render(ToolBar.topData, 0);
+		}
     };
 }

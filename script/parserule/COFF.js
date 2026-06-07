@@ -1,0 +1,340 @@
+import FieldData from "../FieldData.js";
+
+//COFFHeaderFieldData
+const COFFHeaderFields=[
+	new FieldData({ "name":"Machine", "size":2 }),
+	new FieldData({ "name":"NumberOfSections", "size":2 }),
+	new FieldData({ "name":"TimeDateStamp", "size":4 }),
+	new FieldData({ "name":"PointerToSymbolTable", "size":4, jumpable:true }),
+	new FieldData({ "name":"NumberOfSymbols", "size":4 }),
+	new FieldData({ "name":"SizeOfOptionalHeader", "size":2 }),
+	new FieldData({ "name":"Characteristics_COFFHeader", "size":2 }),
+];
+const COFFHeaderFieldData = new FieldData({ "name":"COFFHeader", "size":20, "children":COFFHeaderFields });
+
+//SectionHeadersFieldData
+const SectionHeaderFields=[
+	{ "name":"Name_SectionHeader", "size":8 },
+	{ "name":"VirtualSize", "size":4 },
+	{ "name":"VirtualAddress_SectionHeader", "size":4 },
+	{ "name":"SizeOfRawData", "size":4 },
+	{ "name":"PointerToRawData", "size":4, jumpable:true },
+	{ "name":"PointerToRelocations", "size":4, jumpable:true },
+	{ "name":"PointerToLinenumbers", "size":4 },
+	{ "name":"NumberOfRelocations", "size":2 },
+	{ "name":"NumberOfLinenumbers", "size":2 },
+	{ "name":"Characteristics_SectionHeader", "size":4 },
+];
+const SectionHeaderFieldDataRaw = { "name":"NamelessSectionHeader", "size":40, children:SectionHeaderFields };
+SectionHeaderFieldDataRaw.clone = function(){
+	const sectionHeaderFieldDataRaw = structuredClone({ "name":"NamelessSectionHeader", "size":40, children:SectionHeaderFields });
+	for(let i=0; i<sectionHeaderFieldDataRaw.children.length; i++){
+		sectionHeaderFieldDataRaw.children[i] = new FieldData(sectionHeaderFieldDataRaw.children[i]);
+	}
+	return sectionHeaderFieldDataRaw;
+}
+const SectionHeadersFieldData = new FieldData({ "name":"SectionHeaders", children:[], resizeable:true, 
+	newChildData:function(rawFieldData){
+		if(rawFieldData.name){
+			const temp = rawFieldData.data;
+			rawFieldData.data = new Uint8Array(40);
+			rawFieldData.data.set(new Uint8Array(temp));
+			rawFieldData.data.set(new TextEncoder().encode(rawFieldData.name).slice(0, 8));
+			rawFieldData.data = rawFieldData.data.buffer;
+		}else if(rawFieldData.data){
+			rawFieldData.name = new TextDecoder().decode(rawFieldData.data.slice(0, 8));
+		}
+		const sectionHeaderFieldDataRaw = SectionHeaderFieldDataRaw.clone();
+		Object.assign(sectionHeaderFieldDataRaw, rawFieldData);
+		return new FieldData(sectionHeaderFieldDataRaw);
+	},
+	pushChildCustom:function(fieldData){
+		fieldData.section = SectionsFieldData.pushChild({
+			name: fieldData.name,
+			size: new Uint32Array(fieldData.children[3].data)[0],
+		});
+		fieldData.section.sectionHeader = fieldData;
+	},
+	changeThisCustom:function(rawFieldData){
+		return rawFieldData;
+	}
+});
+Object.defineProperty(SectionHeadersFieldData, "size", {
+    get:function(){
+        if(!COFFHeaderFields[1].data){
+			this.size = 0;
+			return 0;
+		}
+		return new Uint16Array(COFFHeaderFields[1].data)[0]*40;
+    },
+    set:function(value){
+		if(!COFFHeaderFields[1].data) COFFHeaderFields[1].data = new Uint16Array(1).buffer;
+        new Uint16Array(COFFHeaderFields[1].data)[0] = value/40;
+    }
+});
+SectionHeadersFieldData._children = SectionHeadersFieldData.children;
+Object.defineProperty(SectionHeadersFieldData, "children", {
+    get:function(){
+		if(!this.data) return this._children;
+		const NumberOfSections = new Uint16Array(COFFHeaderFields[1].data)[0];
+		this._children.length = NumberOfSections;
+		SectionsFieldData.children.length = NumberOfSections;
+		RelocationTablesFieldData.children.length = NumberOfSections;
+		let SectionsSize = 0;
+		let RelocationTablesSize = 0;
+		for(let i=0; i<NumberOfSections; i++){
+			const data = this.data.slice(i*40, (i+1)*40);
+			const name = new TextDecoder().decode(data.slice(0, 8));
+			const SizeOfRawData = new Uint32Array(data.slice(16, 20))[0];
+			const PointerToRawData = new Uint32Array(data.slice(20, 24))[0];
+			const PointerToRelocations = new Uint32Array(data.slice(24, 28))[0];
+			const NumberOfRelocations = new Uint16Array(data.slice(32, 34))[0];
+
+			if(this._children[i]){
+				Object.assign(this._children[i], {name, data});
+				Object.assign(SectionsFieldData.children[i], {
+					name: this._children[i].name,
+					size: SizeOfRawData, 
+					data: this.parentFieldData.data.slice(PointerToRawData, PointerToRawData+SizeOfRawData),
+				});
+				Object.assign(RelocationTablesFieldData.children[i], {
+					name: this._children[i].name,
+					size: NumberOfRelocations*10,
+					data: this.parentFieldData.data.slice(PointerToRelocations, PointerToRelocations+NumberOfRelocations*10),
+				});
+			}else{
+				this._children[i] = this.newChildData({data});
+				SectionsFieldData.children[i] = SectionsFieldData.newChildData({
+					name: this._children[i].name,
+					size: SizeOfRawData, 
+					data: this.parentFieldData.data.slice(PointerToRawData, PointerToRawData+SizeOfRawData),
+				});
+				RelocationTablesFieldData.children[i] = RelocationTablesFieldData.newChildData({
+					name: this._children[i].name,
+					size: NumberOfRelocations*10,
+					data: this.parentFieldData.data.slice(PointerToRelocations, PointerToRelocations+NumberOfRelocations*10),
+				});
+			}
+			SectionsSize += SizeOfRawData;
+			RelocationTablesSize += NumberOfRelocations*10;
+			this._children[i].section = SectionsFieldData.children[i];
+			this._children[i].relocationTable = RelocationTablesFieldData.children[i];
+			SectionsFieldData.children[i].sectionHeader = this._children[i];
+			RelocationTablesFieldData.children[i].sectionHeader = this._children[i];
+		}
+		SectionsFieldData.size = SectionsSize;
+		RelocationTablesFieldData.size = RelocationTablesSize;
+		return this._children;
+    }
+});
+
+//SectionsFieldData
+const SectionFieldDataRaw = { "name":"Section", children:[], resizeable:true, writable:true };
+function sectionPushChildCustom(fieldData){
+	return fieldData;
+};
+function sectionChangeThisCustom(rawFieldData){
+	rawFieldData.size = rawFieldData.data.length;
+	return rawFieldData;
+};
+SectionFieldDataRaw.clone = function(){
+	const sectionFieldDataRaw = structuredClone({ "name":"Section", children:[], resizeable:true, writable:true });
+	sectionFieldDataRaw.pushChildCustom = sectionPushChildCustom;
+	sectionFieldDataRaw.changeThisCustom = sectionChangeThisCustom;
+	return sectionFieldDataRaw;
+};
+const SectionsFieldData = new FieldData({ "name":"Sections", children:[], size:0,
+	newChildData:function(rawFieldData){
+		const sectionFieldDataRaw = SectionFieldDataRaw.clone();
+		Object.assign(sectionFieldDataRaw, rawFieldData);
+		const sectionFieldData = new FieldData(sectionFieldDataRaw);
+		sectionFieldData._children = sectionFieldData.children;
+		sectionFieldData._children[0] = new FieldData({name: "Default"});
+		Object.defineProperty(sectionFieldData, "children", {
+			get:function(){
+				if(!this.data) return this._children;
+				this._children.length = 1;
+				Object.assign(this._children[0], {data: this.data, size: this.size});
+				return this._children;
+			}
+		});
+		return sectionFieldData;
+	},
+	pushChildCustom:function(fieldData){
+		return;
+	},
+	changeThisCustom:function(rawFieldData){
+		return rawFieldData;
+	}
+});
+
+//RelocationTablesFieldData
+const RelocationTableFields=[
+    { "name":"VirtualAddress_Relocation", "size":4 },
+    { "name":"SymbolTableIndex", "size":4 },
+    { "name":"Type", "size":2 },
+];
+const RelocationTableRaw = { "name":"RelocationTable", "size":10, children:RelocationTableFields };
+RelocationTableRaw.clone = function(){
+	const relocationTableRaw = structuredClone({ "name":"RelocationTable", "size":10, children:RelocationTableFields });	
+	for(let i=0; i<relocationTableRaw.children.length; i++){
+		relocationTableRaw.children[i] = new FieldData(relocationTableRaw.children[i]);
+	}
+	return relocationTableRaw;
+};
+const SectionRelocationTablesRaw = { "name":"RelocationTables", "size":0, children:[] };
+function relocationtablePushChildCustom(fieldData){
+	return fieldData;
+};
+function relocationtableChangeThisCustom(rawFieldData){
+	rawFieldData.size = rawFieldData.data.length;
+	return rawFieldData;
+};
+SectionRelocationTablesRaw.clone = function(){
+	const sectionRelocationTableFieldDataRaw = structuredClone({ "name":"RelocationTables", "size":0, children:[]});
+	for(let i=0; i<sectionRelocationTableFieldDataRaw.children.length; i++){
+		sectionRelocationTableFieldDataRaw.children[i] = new FieldData(sectionRelocationTableFieldDataRaw.children[i]);
+	}
+	sectionRelocationTableFieldDataRaw.newChildData = function(rawFieldData){
+		const relocationItemFieldDataRaw = RelocationTableRaw.clone();
+		Object.assign(relocationItemFieldDataRaw, rawFieldData);
+		return new FieldData(relocationItemFieldDataRaw);
+	}
+	sectionRelocationTableFieldDataRaw.pushChildCustom = relocationtablePushChildCustom;
+	sectionRelocationTableFieldDataRaw.changeThisCustom = relocationtableChangeThisCustom;
+	return sectionRelocationTableFieldDataRaw;
+};
+const RelocationTablesFieldData = new FieldData({ "name":"RelocationTables", "size":0, children:[], resizeable:true, 
+	newChildData:function(rawFieldData){
+		const relocationTableRaw = SectionRelocationTablesRaw.clone();
+		Object.assign(relocationTableRaw, rawFieldData);
+		const relocationTableFieldData = new FieldData(relocationTableRaw);
+		relocationTableFieldData._children = relocationTableFieldData.children;
+		Object.defineProperty(relocationTableFieldData, "children", {
+			get:function(){
+				if(!this.data) return this._children;
+				const NumberOfRelocations = this.size/10;
+				this._children.length = NumberOfRelocations;
+				for(let i=0; i<NumberOfRelocations; i++){
+					if(this._children[i]){
+						Object.assign(this._children[i], {data:this.data.slice(i*10, (i+1)*10)});
+					}else{
+						this._children[i] = this.newChildData({data:this.data.slice(i*10, (i+1)*10)});
+					}
+				}
+				return this._children;
+			}
+		});
+		return relocationTableFieldData;
+	},
+});
+
+//SymbolTablesFieldData
+const SymbolTableFields = [
+    new FieldData({ "name": "Name_Symbol", "size": 8 }),        // short name (8 bytes) or zero + offset into string table
+    new FieldData({ "name": "Value", "size": 4 }),              // symbol value (offset within section)
+    new FieldData({ "name": "SectionNumber", "size": 2 }),      // section number (0 = external)
+    new FieldData({ "name": "Type", "size": 2 }),               // symbol type
+    new FieldData({ "name": "StorageClass", "size": 1 }),       // storage class
+    new FieldData({ "name": "NumberOfAuxSymbols", "size": 1 }), // number of auxiliary symbols
+];
+const SymbolTableRaw = { "name":"SymbolTable", "size":18, children:SymbolTableFields };
+SymbolTableRaw.clone = function(){
+	const symbolTableRaw = structuredClone({ "name":"SymbolTable", "size":18, children:SymbolTableFields });
+	for(let i=0; i<symbolTableRaw.children.length; i++){
+		symbolTableRaw.children[i] = new FieldData(symbolTableRaw.children[i]);
+	}
+	return symbolTableRaw;
+};
+const SymbolTablesFieldData = new FieldData({ "name":"SymbolTables", "size":0, children:[], resizeable:true, 
+	newChildData:function(rawFieldData){
+		const symbolTableRaw = SymbolTableRaw.clone();
+		Object.assign(symbolTableRaw, rawFieldData);
+		return new FieldData(symbolTableRaw);
+	},
+});
+Object.defineProperty(SymbolTablesFieldData, "size", {
+	get:function(){
+		if(!COFFHeaderFields[4].data) return 0;
+		return new Uint32Array(COFFHeaderFields[4].data)[0]*18;
+	},
+	set:function(value){
+		if(!COFFHeaderFields[4].data) COFFHeaderFields[4].data = new Uint32Array(1).buffer;
+		new Uint32Array(COFFHeaderFields[4].data)[0] = value/18;
+	}
+});
+SymbolTablesFieldData._children = SymbolTablesFieldData.children;
+Object.defineProperty(SymbolTablesFieldData, "children", {
+	get:function(){
+		if(!this.data) return this._children;
+		const NumberOfSymbols = this.size/18;
+		this._children.length = NumberOfSymbols;
+		for(let i=0; i<NumberOfSymbols; i++){
+			const data = this.data.slice(i*18, (i+1)*18);
+			const name = new TextDecoder().decode(data.slice(0, 8));
+			if(this._children[i]){
+				Object.assign(this._children[i], {data, name});
+			}else{
+				this._children[i] = this.newChildData({data, name});
+			}
+		}
+		return this._children;
+	}
+});
+
+//StringTableFieldData
+const StringTableFieldData = new FieldData({"name":"StringTable", children:[]});
+StringTableFieldData._size = 0;
+Object.defineProperty(StringTableFieldData, "size", {
+	get:function(){
+		if(!this.parentFieldData.data) return this._size;
+		this._size = this.parentFieldData.data.byteLength - this.address;
+		return this._size;
+	},
+	set:function(value){
+		this._size = value;
+	}
+});
+StringTableFieldData._children = StringTableFieldData.children;
+StringTableFieldData._children[0] = new FieldData({name: "0"});
+Object.defineProperty(StringTableFieldData, "children", {
+	get:function(){
+		if(!this.data) return this._children;
+		this._children.length = 1;
+		Object.assign(this._children[0], {name: new Uint32Array(this.data.slice(0,4))[0]?.toString(16).toUpperCase() || "0", size: 4});
+		const strings = new TextDecoder().decode(this.data.slice(4)).split("\0");
+		for(let i=1, string=strings[i-1]; string; i++, string=strings[i-1]){
+			if(this._children[i]){
+				Object.assign(this._children[i], {name: string, size: string.length+1});
+			}else{
+				this._children[i] = new FieldData({name: string, size: string.length+1});
+			}
+		}
+		return this._children;
+	}
+});
+
+
+const COFFFields=[
+	COFFHeaderFieldData,
+    SectionHeadersFieldData,
+	SectionsFieldData,
+	RelocationTablesFieldData,
+	SymbolTablesFieldData,
+    StringTableFieldData,
+];
+const COFFFieldData = new FieldData({ "name":"COFF", children:COFFFields, writable:true,
+	changeThisCustom:function(rawFieldData){
+		rawFieldData.size = rawFieldData.data.length;
+		return rawFieldData;
+	}
+});
+COFFFieldData.refresh(COFFFieldData.data);
+
+export default COFFFieldData;
+export{
+	COFFHeaderFieldData,
+	SectionsFieldData,
+	SymbolTablesFieldData,
+    StringTableFieldData,
+};

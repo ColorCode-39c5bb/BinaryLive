@@ -24,27 +24,41 @@ ContextMenu.prototype.connectedCallback = function(){
 	document.addEventListener("click", (e)=>{
 		if(!this.contains(e.target)) this.style.display = "none";
 	});
+	let followup = null;
 	const vHandler = (formdata)=>{
 		if(!formdata.get("srccode")){
 			this.targetFieldData.name = formdata.get("fieldname") || "NamelessField";
 			this.targetFieldData.fieldElement.nameSpan.textContent = this.targetFieldData.name;
 			return;
 		}
-		parse(formdata).then(data=>{
-			this.targetFieldData.changeThis({
-				name: formdata.get("fieldname"),
-				src: {type: formdata.get("srctype"), code: formdata.get("srccode")},
-				data: data,
-			});
-			ContextMenu.binaryPanel.render(this.targetFieldData, 0);
-		});
+		followup.call(null, formdata);
 	};
 	this.addBtn.addEventListener("click", (e)=>{
+		followup = (formdata)=>{
+			parse(formdata).then(data=>{
+				const fieldData = this.targetFieldData.pushChild({
+					name: formdata.get("fieldname"),
+					src: {type: formdata.get("srctype"), code: formdata.get("srccode")},
+					data: data,
+				});
+				ContextMenu.binaryPanel.render(fieldData, 0);
+			});
+		}
 		ContextMenu.editBox.vHandler = vHandler;
 		this.style.display = "none";
 		ContextMenu.editBox.render({name: this.targetFieldData.name+"-new-child"});
 	});
 	this.changeBtn.addEventListener("click", (e)=>{
+		followup = (formdata)=>{
+			parse(formdata).then(data=>{
+				this.targetFieldData.changeThis({
+					name: formdata.get("fieldname"),
+					src: {type: formdata.get("srctype"), code: formdata.get("srccode")},
+					data: data,
+				});
+				ContextMenu.binaryPanel.render(this.targetFieldData, 0);
+			});
+		}
 		ContextMenu.editBox.vHandler = vHandler;
 		this.style.display = "none";
 		ContextMenu.editBox.render(this.targetFieldData);
@@ -98,5 +112,9 @@ function parse(formdata){
             }
             return Promise.resolve(bytes.buffer);
             break;
+		case "dex":
+			if(!(formdata.get("srccode").trim()||"")) return;
+			return Promise.resolve();
+			break;
     }
 }

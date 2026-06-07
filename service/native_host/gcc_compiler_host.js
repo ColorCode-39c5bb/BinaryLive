@@ -129,7 +129,6 @@ function compileCode(sourceCode, options) {
                 resultFile = "x.obj";
                 gccArgs.push(...[
                     '-c',                      // Compile only, no linking
-                    '-nostartfiles',           // No CRT startup files (no WinMain reference)
                     '-fno-asynchronous-unwind-tables',  // Reduce unwind info
                     '-fno-ident',              // Don't emit ident strings
                     '-fno-common',             // Don't generate common symbols
